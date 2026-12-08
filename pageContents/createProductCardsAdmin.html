@@ -1,0 +1,162 @@
+<script>
+
+  function createEditProductModal(product) {
+    const modal = document.createElement('div');
+    modal.className = 'modal fade';
+    modal.id = ('editProductModal' + product.ID);
+    modal.setAttribute('tabindex', '-1');
+    modal.setAttribute('aria-labelledby', ('editProductModal' + product.ID));
+    modal.setAttribute('aria-hidden', 'true');
+
+    modal.innerHTML = `
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editUserModalLabel">Produkt bearbeiten: ${product.name}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="../backend/receiveProductUpdate.php" method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Produktname</label>
+                            <input type="text" class="form-control" name="name" value="${product.name}">
+                        </div>
+                        <div class="col-md-4">
+
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Price</label>
+                            <input type="text" class="form-control" name="price" value="${product.price}">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <label class="form-label" name="description">Beschreibung</label>
+                        <textarea class="form-control" rows="3">${product.description}</textarea>
+                        <input name="ID"  value = ${product.ID} id="productid" hidden></input>
+
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    `;
+
+    return modal;
+  }
+
+  function createAdminProductCards(products) {
+    try {
+      productlist.innerHTML = "";
+
+      if(products == "" && searchCount > 1){
+        productlist.innerHTML = `
+        <p class = "lead" style="text-align: center;">Keine Produkte gefunden.</p>
+        `
+      }
+
+      // Create the main container row (assuming this is inside a row div)
+      const row = document.createElement('div');
+      row.className = 'row';
+
+      products.forEach(product => {
+
+        const mainCol = document.createElement('div');
+        mainCol.className = 'col-4 col-md-4 mb-4';
+
+        // Create the card element
+        const card = document.createElement('div');
+        card.className = 'card card2';
+
+        // Create card body
+        const cardBody = document.createElement('div');
+        cardBody.className = 'card-body';
+
+        // Create card title
+        const cardTitle = document.createElement('h5');
+        cardTitle.className = 'card-title';
+        cardTitle.textContent = product.name;
+        cardBody.appendChild(cardTitle);
+
+        // Create card text
+        const cardText = document.createElement('p');
+        cardText.className = 'card-text';
+        cardText.textContent = product.description;
+        cardBody.appendChild(cardText);
+
+        // Create price and button container
+        const priceButtonContainer = document.createElement('div');
+        priceButtonContainer.className = 'd-flex justify-content-between align-items-center';
+
+        // Create price span
+        const priceSpan = document.createElement('span');
+        priceSpan.className = 'price';
+        priceSpan.textContent = product.price;
+        priceButtonContainer.appendChild(priceSpan);
+
+        //modal button
+        const modalButton = document.createElement('button');
+        modalButton.className = `btn btn-sm btn-outline-primary`;
+        modalButton.setAttribute('data-bs-toggle', 'modal');
+        modalButton.setAttribute('data-bs-target', ('#editProductModal' + product.ID));
+        modalButton.setAttribute('aria-controls', ('#editProductModal' + product.ID)); //scheint keien auswirkung zu haben
+        const icon = document.createElement('i');
+        icon.className = 'bi bi-pencil';
+        modalButton.appendChild(icon);
+        modalButton.appendChild(document.createTextNode(`Produkt bearbeiten`));
+        priceButtonContainer.appendChild(modalButton);
+
+        // Add price/button container to card body
+        cardBody.appendChild(priceButtonContainer);
+
+        // Add card body to card
+        card.appendChild(cardBody);
+
+        // Add card to main column
+        mainCol.appendChild(card);
+
+        mainCol.appendChild(createEditProductModal(product));
+
+        // Add main column to row
+        row.appendChild(mainCol);
+
+      });
+      productlist.appendChild(row);
+
+    } catch (error) {
+      console.error('Fehler beim Abrufen der Daten:', error);
+    }
+  }
+
+  var searchCount = 0;
+  async function fetchProductArray(){
+      try {
+        searchCount++;
+        const response = await fetch('../fetchScripts/fetchProductsAsJson.php', {
+          method: "POST",
+          body: JSON.stringify({
+          productSearch: document.getElementById("productSearch").value
+          }),
+          headers: {
+            "Content-type": "application/json; charset=UTF-8"
+          }
+        })
+        const products = await response.json();
+        console.log(products);
+        console.log(document.getElementById("productSearch").value);
+        createAdminProductCards(products);
+      
+        } catch (error) {
+      console.error('Fehler beim Abrufen der Daten:', error);
+    }
+  }
+
+  fetchProductArray();
+  document.getElementById("productSearch").addEventListener("keyup", fetchProductArray);
+  
+
+</script>

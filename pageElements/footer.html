@@ -1,0 +1,45 @@
+<footer class="text-center">
+    <div class="container">
+        <div class="row">
+            <div class="col-4 col-md-4">
+                <h5>Quick Links</h5>
+                <ul class="list-unstyled" id="fußzeile">
+                    <script>
+                        let fussi = document.getElementById("fußzeile");
+                        function buildFooter() {
+                            liste.forEach(seite => {
+                                let unterseite = document.createElement("li");
+                                let inhalt = document.createElement("a");
+                                inhalt.classList.add("text-white");
+                                let me = inhalt.href.split("/")[(inhalt.href.split("/")).length - 1];
+                                let loc = window.location.href.split("/")[(window.location.href.split("/")).length - 1];
+                                inhalt.href = seite.link;
+                                inhalt.textContent = seite.name;
+                                if (inhalt.href.split("/")[(inhalt.href.split("/")).length - 1] == loc) {
+                                    inhalt.classList.add("active");
+                                }
+                                unterseite.appendChild(inhalt);
+                                fussi.appendChild(unterseite);
+                            });
+                        }
+                    fetchNavbar();
+
+                    </script>
+                </ul>
+            </div>
+            <div class="col-4 col-md-4"></div>
+            <div class="col-4 col-md-4">
+                <h5>Kontakt</h5>
+                <address>
+                    Thomas-Klestil-Platz 14<br>
+                    Wien, 1030<br>
+                    <abbr title="Phone">Hotline: </abbr> 0800 500 800
+                </address>
+            </div>
+        </div>
+        <hr class="bg-light">
+        <p>&copy; 2023 Wiener Stadtwerke. All rights reserved.</p>
+    </div>
+</footer>
+
+<!-- footer schwebt teils; auf allen seiten prüfen-->

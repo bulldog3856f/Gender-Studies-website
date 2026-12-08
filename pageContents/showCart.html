@@ -1,0 +1,225 @@
+<script>
+  function createShowPurchaseModal() {
+    const modal = document.createElement('div');
+    modal.className = 'modal fade';
+    modal.id = 'showPurchaseConfirmation';
+    modal.setAttribute('tabindex', '-1');
+    modal.setAttribute('aria-labelledby', 'showPurchaseConfirmation');
+    modal.setAttribute('aria-hidden', 'true');
+    modal.innerHTML = `
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <form class="modal-body" action="../pages/homepage.php">
+              <h5 class="modal-title" id="editUserModalLabel">Vielen Dank für ihren Einkauf!</h5>
+              <button type="submit" class="btn btn-primary">Zurück zur Homepage</button>
+            </form>
+        </div>
+    </div>
+    `;
+
+    return modal;
+  }
+
+  function createCartCards(products, cart) {
+    try {
+      console.log(products);
+      console.log(cart);
+      productlist.innerHTML = "";
+
+
+
+      // Create the main container row (assuming this is inside a row div)
+      const row = document.createElement('div');
+      row.className = 'row';
+
+      // Create left empty column
+      const leftCol = document.createElement('div');
+      leftCol.className = 'col-4';
+      row.appendChild(leftCol);
+
+      const mainCol = document.createElement('div');
+      mainCol.className = 'col-4 col-md-4 mb-4';
+
+      // Create the card element
+      const card = document.createElement('div');
+      card.className = 'card';
+
+      let totalPrice = 0;
+
+      // Schleife für Cart-Items
+      cart.forEach(item => {
+
+        //für jedes Produkt die Produktdetails bereitstellen
+        let product;
+        products.forEach(entry => {
+          if (entry.ID == item.productID) {
+            product = entry;
+          }
+        })
+
+        // Create card body
+        const cardBody = document.createElement('div');
+        cardBody.className = 'card-body';
+
+        // Create name and Quantity container
+        const titlePriceContainer = document.createElement('div');
+        titlePriceContainer.className = 'd-flex justify-content-between align-items-center';
+
+        // Create card title
+        const cardTitle = document.createElement('h5');
+        cardTitle.className = 'card-title';
+        cardTitle.textContent = product.name;
+        titlePriceContainer.appendChild(cardTitle);
+
+        // name quantity
+        const cardQuantity = document.createElement('p');
+        cardQuantity.textContent = 'Anzahl: ' + item.quantity;
+        titlePriceContainer.appendChild(cardQuantity);
+        cardBody.appendChild(titlePriceContainer);
+
+
+        // Create price and button container
+        const priceButtonContainer = document.createElement('div');
+        // priceButtonContainer.method = "POST";
+        // priceButtonContainer.action = "../backend/removeFromCart.php"; 
+        priceButtonContainer.className = 'd-flex justify-content-between align-items-center';
+
+        // Create price field
+        const priceSpan = document.createElement('span');
+        priceSpan.className = 'price';
+        priceSpan.textContent = product.price;
+        priceButtonContainer.appendChild(priceSpan);
+
+        //verstecktes feld mit produkt id
+        const hiddenID = document.createElement('input');
+        hiddenID.style.display = 'none';
+        hiddenID.value = product.ID;
+        hiddenID.name = 'productID';
+        console.log(hiddenID.value);
+        priceButtonContainer.appendChild(hiddenID);
+
+        // Create button
+        const button = document.createElement('button');
+        button.className = 'btn btn-sm btn-outline-primary';
+        button.textContent = 'Artikel entfernen';
+        // button.type = "submit";
+        priceButtonContainer.appendChild(button);
+        button.addEventListener("click", function () { removeFromCart(product.ID); });
+
+
+        // Add price/button container to card body
+        cardBody.appendChild(priceButtonContainer);
+
+        // Add card body to card
+        card.appendChild(cardBody);
+
+        totalPrice = Math.round((totalPrice + (product.price * item.quantity)) * 100) / 100;
+
+      });
+
+      // Create Checkout Card body
+      const CheckoutCard = document.createElement('div');
+      CheckoutCard.className = 'card-body';
+
+      // Create Checkout-container
+      const checkoutContainer = document.createElement('div');
+      // checkoutContainer.method = "POST";
+      // checkoutContainer.action = "../backend/submitOrder.php";
+      checkoutContainer.className = 'd-flex justify-content-between align-items-center';
+
+      // Create totalprice span
+      const priceSpan = document.createElement('span');
+      priceSpan.className = 'price';
+      priceSpan.textContent = "Gesamtsumme: " + totalPrice;
+      checkoutContainer.appendChild(priceSpan);
+
+      // Create button
+      const button = document.createElement('button');
+      button.className = 'btn btn-sm btn-outline-primary';
+      button.textContent = 'Bestellen';
+      // button.type = "submit";
+      button.setAttribute('data-bs-toggle', 'modal');
+      button.setAttribute('data-bs-target', '#showPurchaseConfirmation');
+      button.setAttribute('aria-controls', '##showPurchaseConfirmation');
+      checkoutContainer.appendChild(button);
+      button.addEventListener("click", submitOrder)
+
+      // Add price/button container to card body
+      CheckoutCard.appendChild(checkoutContainer);
+
+      //checkout-card anhängen
+      card.appendChild(CheckoutCard);
+
+      // Add card to main column
+      mainCol.appendChild(card);
+
+      mainCol.appendChild(createShowPurchaseModal());
+
+      // Add main column to row
+      row.appendChild(mainCol);
+
+      // Create right empty column
+      const rightCol = document.createElement('div');
+      rightCol.className = 'col-4';
+      row.appendChild(rightCol);
+
+      productlist.appendChild(row);
+    
+      if (cart == "" || productlist.innerHTML.trim() == "") { //nachricht wird erst angezeigt, wenn bereits mal produkt im korb war
+        productlist.innerHTML = `
+        <p class = "lead" style="text-align: center;">Warenkorb ist leer</p>
+        `
+      }
+
+    } catch (error) {
+      console.error('Fehler beim Abrufen der Daten:', error);
+    }
+  }
+
+  async function fetchCart() {
+    const response = await fetch('../fetchScripts/fetchProductsAsJson.php');
+    const data = await response.json();
+    const products = [...data];
+
+    const resp = await fetch('../fetchScripts/fetchCartAsJson.php');
+    const daten = await resp.json();
+    const cart = [...daten];
+
+    createCartCards(products, cart);
+  }
+  fetchCart();
+
+  async function removeFromCart(productID) {
+    try {
+      await fetch('../backend/removeFromCart.php', {
+        method: "POST",
+        body: JSON.stringify({
+          productID: productID
+        }),
+        headers: {
+          "Content-type": "application/json; charset=UTF-8"
+        }
+      })
+    } catch (error) {
+      console.error('Fehler beim Abrufen der Daten:', error);
+    }
+    fetchCart();
+  }
+
+
+      async function submitOrder(){
+      try {
+        const response = await fetch('../backend/submitOrder.php', {
+          method: "POST",
+          headers: {
+            "Content-type": "application/json; charset=UTF-8"
+          }
+        })
+        } catch (error) {
+      console.error('Fehler beim Abrufen der Daten:', error);
+    }
+  }
+  
+
+
+</script>

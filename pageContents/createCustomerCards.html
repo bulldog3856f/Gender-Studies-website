@@ -1,0 +1,289 @@
+<script>
+
+    function createEditUserModal(customer) {
+        const modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = ('editUserModal' + customer.ID);
+        modal.setAttribute('tabindex', '-1');
+        modal.setAttribute('aria-labelledby', 'editUserModalLabel');
+        modal.setAttribute('aria-hidden', 'true');
+
+        modal.innerHTML = `
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="editUserModalLabel">Edit User: ${customer.vorname} ${customer.nachname}</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <form action="../backend/receiveCustomerUpdate.php" method="POST">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <label class="form-label">Username</label>
+                            <div>${customer.username}</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control" name="vorname" value="${customer.vorname}">
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control" name="nachname" value="${customer.nachname}">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Email</label>
+                            <input type="email" class="form-control" name="email" value="${customer.email}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Phone</label>
+                            <input type="tel" class="form-control" name="telefonnummer" value="${customer.telefonnummer}">
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" name="geburtsdatum" value="${customer.geburtsdatum}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Account Status</label>
+                            <select class="form-select" name="active">
+                                <option value="1" ${customer.active ? 'selected' : ''}>Active</option>
+                                <option value="0" ${customer.active ? '' : 'selected'}>Disabled</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <label class="form-label">Address</label>
+                        <div class="col-md-4"><input type="text" class="form-control" name="street" value="${customer.street}"></div>
+                        <div class="col-md-4"><input type="text" class="form-control" name="plz" value="${customer.plz}"></div>
+                        <div class="col-md-4"><input type="text" class="form-control" name="ort" value="${customer.ort}"></div>
+                        <input name="ID"  value = ${customer.ID} id="customerid" hidden></input>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-primary">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    `;
+
+        return modal;
+    }
+
+    function createPurchasesModal(purchases, customer) {
+        const modal = document.createElement('div');
+        modal.className = 'modal fade';
+        modal.id = ('showPurchasesModal' + customer.ID);
+        modal.setAttribute('tabindex', '-1');
+        modal.setAttribute('aria-labelledby', ('showPurchasesModal' + customer.ID));
+        modal.setAttribute('aria-hidden', 'true');
+
+        // Generate purchase items HTML
+        let userPurchases = [];
+        purchases.forEach(purchase => {
+            if (purchase.users_ID == customer.ID) {
+                userPurchases.push(purchase);
+            }
+        });
+
+
+
+        const purchasesHTML = userPurchases.map(purchase => `
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between">
+                            <div>
+                                <strong>${purchase.name}</strong> - 
+                            </div>
+                            <span class="text-primary fw-bold">$${purchase.price.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `).join('');
+
+        modal.innerHTML = `
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header bg-primary text-white">
+                    <h5 class="modal-title" id="showPurchasesLabel">Purchase History</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="mt-4 modal-body">
+                    <h6 class="fw-bold">Recent Purchases</h6>
+                    <div class="list-group">
+                        ${purchasesHTML}
+                    </div>
+                </div>
+                <div class="modal-footer">
+                </div>
+            </div>
+        </div>
+    `;
+
+        return modal;
+    }
+
+
+    function createUserCards(customers, purchases) {
+        //fetch einbauen
+        try {
+            userContainer.innerHTML = "";
+
+            if (customers == "" && searchCount > 1) {
+                userContainer.innerHTML = `
+                    <p class = "lead" style="text-align: center;">Keine Kunden gefunden.</p>
+                `
+            }
+
+            // Create the main container row
+            const row = document.createElement('div');
+            row.className = 'row';
+
+            //schleife beginnt hier
+            // Create the card column
+            customers.forEach(customer => {
+                if (customer.admin == 0) {
+                    const mainCol = document.createElement('div');
+                    mainCol.className = 'col-4 col-md-4 mb-4 card shadow-sm';
+                    row.appendChild(mainCol);
+
+                    // Create account status badge
+                    const statusBadge = document.createElement('div');
+                    const badge = document.createElement('span');
+                    badge.className = `badge bg-${customer.active ? 'success' : 'danger'}`;
+                    badge.textContent = customer.active ? 'Active Account' : 'Inactive Account';
+                    statusBadge.appendChild(badge);
+                    mainCol.appendChild(statusBadge);
+
+                    // Create user info rows
+                    const createInfoRow = (label1, label2, label3, value1, value2, value3) => {
+                        const row = document.createElement('div');
+                        row.className = 'row';
+
+                        const createCell = (content, isBold = false) => {
+                            const cell = document.createElement('div');
+                            cell.className = 'mb-1 col-4 col-md-4';
+                            if (isBold) cell.classList.add('fw-bold');
+                            cell.textContent = content;
+                            return cell;
+                        };
+
+                        row.appendChild(createCell(label1, true));
+                        row.appendChild(createCell(label2, true));
+                        row.appendChild(createCell(label3, true));
+                        row.appendChild(createCell(value1));
+                        row.appendChild(createCell(value2));
+                        row.appendChild(createCell(value3));
+
+                        mainCol.appendChild(row);
+                    };
+
+                    let totalSpent = 0;
+                    purchases.forEach(purchase => {
+                        if (purchase.users_ID == customer.ID) {
+                            totalSpent = Math.round((totalSpent += purchase.price)*100)/100;
+                        }
+                    });
+                    createInfoRow(
+                        'Username:', '', 'Total Spent:',
+                        customer.username, '', totalSpent //rechenfunktion wenn käufe geschehen
+                    );
+
+                    createInfoRow(
+                        'First Name:', '', 'Last Name:',
+                        customer.vorname, '', customer.nachname
+                    );
+
+
+                    // Create expandable details section
+                    const detailsSection = document.createElement('div');
+                    detailsSection.className = ' mt-3'; //falls button nicht funktional wird, collapse entfernen
+                    detailsSection.id = ('userDetails' + customer.ID);
+                    detailsSection.innerHTML = `
+                        <hr>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="fw-bold">Contact Information</h6>
+                                <p><i class="bi bi-envelope me-2"></i>Email: ${customer.email}</p>
+                                <p><i class="bi bi-phone me-2"></i>Phone: ${customer.telefonnummer}</p>
+                                <h6 class="fw-bold mt-3">Address</h6>
+                                <p>${customer.street + " " + customer.plz + " " + customer.ort}</p>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="fw-bold">Personal Details</h6>
+                                <p><i class="bi bi-calendar me-2"></i>Date of Birth: ${customer.geburtsdatum}</p>
+                                <h6 class="fw-bold mt-3">Payment Information</h6>
+                                <p><i class="bi bi-credit-card me-2"></i>${customer.zahlungsart}</p>
+                            </div>
+                        </div>
+                    `;
+                    mainCol.appendChild(detailsSection);
+
+                    // Create action buttons
+                    const buttonContainer = document.createElement('div');
+                    buttonContainer.className = 'd-flex justify-content-between align-items-center';
+
+                    const createButton = (text, target, iconClass, outline = true) => {
+                        const button = document.createElement('button');
+                        button.className = `btn btn-sm ${outline ? 'btn-outline-primary' : 'btn-primary'}`;
+                        // button.setAttribute('data-bs-toggle', target.startsWith('#') ? 'modal' : 'collapse');
+                        button.setAttribute('data-bs-toggle', (target == '#userDetails') ? 'collapse' : 'modal');
+                        button.setAttribute('data-bs-target', (target + customer.ID));
+                        button.setAttribute('aria-controls', (target + customer.ID)); 
+
+                        const icon = document.createElement('i');
+                        icon.className = iconClass;
+                        button.appendChild(icon);
+
+                        button.appendChild(document.createTextNode(` ${text}`));
+                        return button;
+                    };
+
+                    buttonContainer.appendChild(createButton('Edit User', ('#editUserModal'), 'bi bi-pencil'));
+                    buttonContainer.appendChild(createButton('View Purchases', ('#showPurchasesModal'), 'bi bi-cart'));
+                    mainCol.appendChild(buttonContainer);
+                    // Create modals
+                    row.appendChild(createEditUserModal(customer));
+                    row.appendChild(createPurchasesModal(purchases, customer)); 
+                }
+            });
+            document.getElementById('userContainer').appendChild(row);
+        } catch (error) {
+            console.error('Fehler beim Abrufen der Daten:', error);
+        }
+    }
+
+    var searchCount = 0;
+    async function fetchUserArray() {
+
+        try {
+            searchCount++;
+            const response = await fetch('../fetchScripts/fetchCustomersAsJson.php', { //abfrage nach nutzern
+
+                method: "POST",
+                body: JSON.stringify({
+                    userSearch: document.getElementById("userSearch").value
+                }),
+                headers: {
+                    "Content-type": "application/json; charset=UTF-8"
+                }
+            })
+            const customers = await response.json();
+
+            const response2 = await fetch('../fetchScripts/fetchPurchases.php'); //abfrage nach zahlungen
+            const result = await response2.json();
+            const purchases = [...result];
+            console.log(purchases);
+
+            createUserCards(customers, purchases);
+        } catch (error) {
+            console.error('Fehler beim Abrufen der Daten:', error);
+        }
+    }
+
+    fetchUserArray();
+    document.getElementById("userSearch").addEventListener("keyup", fetchUserArray);
+
+</script>

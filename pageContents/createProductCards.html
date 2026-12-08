@@ -1,0 +1,133 @@
+<script>
+
+  function createProductCards(products) {
+    try {
+
+      productlist.innerHTML = "";
+
+      if (products == "" && searchCount > 1) {
+        productlist.innerHTML = `
+        <p class = "lead" style="text-align: center;">Keine Produkte gefunden.</p>
+        `
+      }
+      products.forEach(product => {
+
+        // Create the main container row (assuming this is inside a row div)
+        const row = document.createElement('div');
+        row.className = 'row';
+
+        // Create left empty column
+        const leftCol = document.createElement('div');
+        leftCol.className = 'col-4';
+        row.appendChild(leftCol);
+
+        const mainCol = document.createElement('div');
+        mainCol.className = 'col-4 col-md-4 mb-4';
+
+        // Create the card element
+        const card = document.createElement('div');
+        card.className = 'card card2';
+
+        // Create card body
+        const cardBody = document.createElement('div');
+        cardBody.className = 'card-body';
+
+        // Create card title
+        const cardTitle = document.createElement('h5');
+        cardTitle.className = 'card-title';
+        cardTitle.textContent = product.name;
+        cardBody.appendChild(cardTitle);
+
+        // Create card text
+        const cardText = document.createElement('p');
+        cardText.className = 'card-text';
+        cardText.textContent = product.description;
+        cardBody.appendChild(cardText);
+
+        // Create price and button container
+        const priceButtonContainer = document.createElement('div');
+        priceButtonContainer.className = 'd-flex justify-content-between align-items-center';
+
+        // Create price span
+        const priceSpan = document.createElement('span');
+        priceSpan.className = 'price';
+        priceSpan.textContent = product.price;
+        priceButtonContainer.appendChild(priceSpan);
+
+        // Create button
+        const button = document.createElement('button');
+        button.className = 'btn btn-sm btn-outline-primary';
+        button.textContent = 'Add to Cart';
+        // button.type = "submit";
+        button.addEventListener("click", function(){addToCart(product.ID);});
+        priceButtonContainer.appendChild(button);
+
+        // Add price/button container to card body
+        cardBody.appendChild(priceButtonContainer);
+
+        // Add card body to card
+        card.appendChild(cardBody);
+
+        // Add card to main column
+        mainCol.appendChild(card);
+
+        // Add main column to row
+        row.appendChild(mainCol);
+
+        // Create right empty column
+        const rightCol = document.createElement('div');
+        rightCol.className = 'col-4';
+        row.appendChild(rightCol);
+
+        productlist.appendChild(row);
+
+      });
+    } catch (error) {
+      console.error('Fehler beim Abrufen der Daten:', error);
+    }
+  }
+
+  var searchCount = 0;
+  async function fetchProductArray() {
+    try {
+      searchCount++;
+      const response = await fetch('../fetchScripts/fetchProductsAsJson.php', {
+        method: "POST",
+        body: JSON.stringify({
+          productSearch: document.getElementById("productSearch").value
+        }),
+        headers: {
+          "Content-type": "application/json; charset=UTF-8"
+        }
+      })
+      const products = await response.json();
+      console.log(products);
+      console.log(document.getElementById("productSearch").value);
+      createProductCards(products);
+
+    } catch (error) {
+      console.error('Fehler beim Abrufen der Daten:', error);
+    }
+  }
+  fetchProductArray();
+  document.getElementById("productSearch").addEventListener("keyup", fetchProductArray);
+
+
+    async function addToCart(productID){
+      try {
+        await fetch('../backend/addToCart.php', {
+          method: "POST",
+          body: JSON.stringify({
+          productID: productID
+          }),
+          headers: {
+            "Content-type": "application/json; charset=UTF-8"
+          }
+        })
+        } catch (error) {
+      console.error('Fehler beim Abrufen der Daten:', error);
+    }
+    fetchProductArray();
+  }
+
+</script>
