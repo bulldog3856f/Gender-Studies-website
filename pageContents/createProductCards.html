@@ -38,20 +38,6 @@
       });
       cardBody.appendChild(answers);
 
-      if (question.infotext) {
-        const info = document.createElement('p');
-        info.className = 'card-text';
-        info.textContent = question.infotext;
-        cardBody.appendChild(info);
-      }
-
-      if (question.infolinkmaterial) {
-        const material = document.createElement('p');
-        material.className = 'card-text';
-        material.textContent = question.infolinkmaterial;
-        cardBody.appendChild(material);
-      }
-
       card.appendChild(cardBody);
       questionList.appendChild(card);
     });
