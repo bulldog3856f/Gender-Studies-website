@@ -4,7 +4,7 @@ require_once("../pageElements/db_access.php");
 header('Content-Type: application/json; charset=utf-8');
 
 try {
-    $sql = "SELECT ID, question, correct, incorrect1, incorrect2, incorrect3, infotext, linkInfomaterial FROM quizdaten";
+    $sql = "SELECT ID, question, correct, incorrect1, incorrect2, incorrect3, infotext, linkInfomaterial FROM quizdaten ORDER BY ID ASC";
     $results = $db_obj->prepare($sql);
     if (!$results) {
         throw new RuntimeException($db_obj->error);

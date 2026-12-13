@@ -25,13 +25,13 @@
   <main>
     <section class="hero-section text-center">
       <div class="container" id='questionLine'>
-        <h1 class="display-4">Quizfragen</h1>
+        <h1 class="display-4" id="questionTitle"></h1>
         <!-- <form class="form-inline my-2 my-lg-0">
           <input class="form-control mr-sm-2" type="search" placeholder="Search" aria-label="Search" id="productSearch" name="productSearch">
         </form> -->
       </div>
     </section>
-    <div id="productlist"></div>
+    <div id="productlist" class="container py-3"></div>
 
     <?php
     include("../pageContents/createProductCards.html");

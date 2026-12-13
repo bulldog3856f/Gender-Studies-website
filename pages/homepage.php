@@ -23,7 +23,7 @@
             <div class="container">
                 <h1 class='display-4'>How much would life cost if you were not you?</h1>
                 <p class="lead">Find out!</p>
-                <a href="../pages/produkte.php" class="btn border  border-black btn-lg">Start</a><!--link dynamisch einfügen lassen oder entfernen-->
+                <a href="../pages/produkte.php?restart=1" class="btn border  border-black btn-lg">Start</a><!--link dynamisch einfügen lassen oder entfernen-->
             </div>
         </section>
 

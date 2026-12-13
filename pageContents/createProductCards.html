@@ -1,46 +1,92 @@
 <script>
   const questionList = document.getElementById('productlist');
+  const questionTitle = document.getElementById('questionTitle');
+
+  const startsNewQuiz = new URLSearchParams(window.location.search).get('restart') === '1';
+  if (startsNewQuiz || sessionStorage.getItem('quiz:active') !== 'true') {
+    sessionStorage.setItem('quiz:active', 'true');
+    sessionStorage.setItem('quiz:index', '0');
+    sessionStorage.removeItem('quiz:lastAnswerCorrect');
+    sessionStorage.removeItem('quiz:lastCorrectAnswer');
+    sessionStorage.removeItem('quiz:lastInfotext');
+    sessionStorage.removeItem('quiz:lastLinkInfomaterial');
+  }
+  window.answerWasCorrect = null;
 
   function buildList(question) {
-    return [
-      { label: 'Correct', value: question.correct },
-      { label: 'Incorrect 1', value: question.incorrect1 },
-      { label: 'Incorrect 2', value: question.incorrect2 },
-      { label: 'Incorrect 3', value: question.incorrect3 }
-    ].filter(option => option.value !== null && String(option.value).trim() !== '');
+    const options = [
+      { text: question.correct, isCorrect: true },
+      { text: question.incorrect1, isCorrect: false },
+      { text: question.incorrect2, isCorrect: false },
+      { text: question.incorrect3, isCorrect: false }
+    ];
+
+    for (let index = options.length - 1; index > 0; index--) {
+      const randomIndex = Math.floor(Math.random() * (index + 1));
+      [options[index], options[randomIndex]] = [options[randomIndex], options[index]];
+    }
+
+    return options;
   }
 
   function createQuestionPage(questions) {
     questionList.replaceChildren();
+    questionTitle.textContent = '';
 
     if (!Array.isArray(questions) || questions.length === 0) {
       questionList.textContent = 'Keine Fragen gefunden.';
       return;
     }
 
-    questions.forEach(question => {
-      const card = document.createElement('section');
-      card.className = 'card card2 mb-4';
+    const questionIndex = Number(sessionStorage.getItem('quiz:index') || '0');
+    const question = questions[questionIndex];
+    if (!question) {
+      questionList.textContent = 'Das Quiz ist abgeschlossen.';
+      return;
+    }
 
-      const cardBody = document.createElement('div');
-      cardBody.className = 'card-body';
+    sessionStorage.setItem('quiz:total', String(questions.length));
+    questionTitle.textContent = question.question || 'Frage ohne Titel';
 
-      const heading = document.createElement('h2');
-      heading.className = 'card-title';
-      heading.textContent = question.question || 'Frage ohne Titel';
-      cardBody.appendChild(heading);
+    const grid = document.createElement('div');
+    grid.className = 'row row-cols-1 row-cols-lg-2 g-4';
 
-      const answers = document.createElement('ul');
-      buildList(question).forEach(option => {
-        const answer = document.createElement('li');
-        answer.textContent = `${option.label}: ${option.value}`;
-        answers.appendChild(answer);
-      });
-      cardBody.appendChild(answers);
+    let answered = false;
+    buildList(question).forEach(option => {
+      const column = document.createElement('div');
+      column.className = 'col';
 
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'card card2 h-100 w-100 text-start';
+      card.style.font = 'inherit';
+      card.dataset.correct = String(option.isCorrect);
+
+      const cardBody = document.createElement('span');
+      cardBody.className = 'card-body d-flex align-items-center justify-content-center text-center fs-5';
+      cardBody.textContent = option.text == null ? '' : String(option.text);
       card.appendChild(cardBody);
-      questionList.appendChild(card);
+
+      card.addEventListener('click', () => {
+        if (answered) {
+          return;
+        }
+        answered = true;
+
+        window.answerWasCorrect = option.isCorrect;
+        sessionStorage.setItem('quiz:lastAnswerCorrect', String(option.isCorrect));
+        sessionStorage.setItem('quiz:lastCorrectAnswer', String(question.correct ?? ''));
+        sessionStorage.setItem('quiz:lastInfotext', String(question.infotext ?? ''));
+        sessionStorage.setItem('quiz:lastLinkInfomaterial', String(question.linkInfomaterial ?? ''));
+        sessionStorage.setItem('quiz:index', String(questionIndex + 1));
+        window.location.assign('infopage.php');
+      });
+
+      column.appendChild(card);
+      grid.appendChild(column);
     });
+
+    questionList.appendChild(grid);
   }
 
   async function fetchQuestionData() {
@@ -54,6 +100,7 @@
       createQuestionPage(questions);
     } catch (error) {
       console.error('Unable to load question data:', error);
+      questionTitle.textContent = '';
       questionList.textContent = 'Fragen konnten nicht geladen werden.';
     }
   }
