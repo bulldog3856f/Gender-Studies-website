@@ -4,7 +4,7 @@
     require_once("../../backend/db_access.php");
     try {
         $statement = $db_obj->prepare(
-            "INSERT INTO surveyData (`dateTime`, begun, completed) VALUES (NOW(), FALSE, TRUE)"
+            "INSERT INTO surveydata (`dateTime`, begun, completed) VALUES (NOW(), FALSE, TRUE)"
         );
         if (!$statement) {
             throw new RuntimeException($db_obj->error);
