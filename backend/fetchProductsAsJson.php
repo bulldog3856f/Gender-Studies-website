@@ -1,5 +1,5 @@
 <?php
-require_once("../pageElements/db_access.php");
+require_once("../backend/db_access.php");
 
 $json = file_get_contents('php://input');
 $data = json_decode($json, true); // Convert to associative array

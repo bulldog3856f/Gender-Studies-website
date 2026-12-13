@@ -4,7 +4,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
-require_once("../pageElements/db_access.php");
+require_once("../backend/db_access.php");
 
 try {
     $statement = $db_obj->prepare(

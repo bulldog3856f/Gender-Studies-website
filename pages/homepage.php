@@ -29,46 +29,7 @@
             </div>
         </section>
 
-        <?php
-        ?>
 
-        <!-- Features Section -->
-        <!-- <section class="container">
-            <div class="row text-center" id="verkaufsPunkte">
-
-                <script>
-                    let mainpList = [
-                        {Titel: "24/7 Verfügbarkeit", Beschreibung: "Nutzen Sie Strom zu jeder Zeit, auch am Wochenende!"},
-                        {Titel: "14 Tage Rücktrittsrecht", Beschreibung: "Sie haben nach Vertragsabschluss 14 Tage lang die Möglichkeit vom Vertrag zurückzutreten"},
-                        {Titel: "Einfache Verrechnung", Beschreibung: "Erhalten sie monatlich eine Abrechnung ihrer angefallenen Kosten"}
-                    ];
-
-                    mainpList.forEach(argument => {
-                        let block3 = document.createElement("div");
-                        block3.classList.add("col-12", "col-md-4");
-                        let block2 = document.createElement("div");
-                        block2.classList.add("card", "card2");
-                        let block1 = document.createElement("div");
-                        block1.classList.add("class-body");
-                        let head = document.createElement("h3");
-                        let inhead = document.createElement("i");
-                        inhead.classList.add("bi", "bi-truck");
-                        head.appendChild(inhead);
-                        head.textContent = argument.Titel;
-                        let par = document.createElement("p");
-                        par.textContent = argument.Beschreibung;
-                        // console.log(par.textContent);
-
-                        block1.appendChild(head);
-                        block1.appendChild(par);
-                        block2.appendChild(block1);
-                        block3.appendChild(block2);
-                        document.getElementById("verkaufsPunkte").appendChild(block3);
-                    });
-
-                </script>
-            </div>
-        </section> -->
     </main>
     <!-- Footer inclusion -->
     <?php

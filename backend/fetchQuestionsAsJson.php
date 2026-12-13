@@ -1,5 +1,5 @@
 <?php
-require_once("../pageElements/db_access.php");
+require_once("../backend/db_access.php");
 
 header('Content-Type: application/json; charset=utf-8');
 
