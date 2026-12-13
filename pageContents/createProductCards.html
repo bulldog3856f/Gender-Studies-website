@@ -1,133 +1,76 @@
 <script>
+  const questionList = document.getElementById('productlist');
 
-  function createProductCards(products) {
-    try {
+  function buildList(question) {
+    return [
+      { label: 'Correct', value: question.correct },
+      { label: 'Incorrect 1', value: question.incorrect1 },
+      { label: 'Incorrect 2', value: question.incorrect2 },
+      { label: 'Incorrect 3', value: question.incorrect3 }
+    ].filter(option => option.value !== null && String(option.value).trim() !== '');
+  }
 
-      productlist.innerHTML = "";
+  function createQuestionPage(questions) {
+    questionList.replaceChildren();
 
-      if (products == "" && searchCount > 1) {
-        productlist.innerHTML = `
-        <p class = "lead" style="text-align: center;">Keine Produkte gefunden.</p>
-        `
-      }
-      products.forEach(product => {
+    if (!Array.isArray(questions) || questions.length === 0) {
+      questionList.textContent = 'Keine Fragen gefunden.';
+      return;
+    }
 
-        // Create the main container row (assuming this is inside a row div)
-        const row = document.createElement('div');
-        row.className = 'row';
+    questions.forEach(question => {
+      const card = document.createElement('section');
+      card.className = 'card card2 mb-4';
 
-        // Create left empty column
-        const leftCol = document.createElement('div');
-        leftCol.className = 'col-4';
-        row.appendChild(leftCol);
+      const cardBody = document.createElement('div');
+      cardBody.className = 'card-body';
 
-        const mainCol = document.createElement('div');
-        mainCol.className = 'col-4 col-md-4 mb-4';
+      const heading = document.createElement('h2');
+      heading.className = 'card-title';
+      heading.textContent = question.question || 'Frage ohne Titel';
+      cardBody.appendChild(heading);
 
-        // Create the card element
-        const card = document.createElement('div');
-        card.className = 'card card2';
-
-        // Create card body
-        const cardBody = document.createElement('div');
-        cardBody.className = 'card-body';
-
-        // Create card title
-        const cardTitle = document.createElement('h5');
-        cardTitle.className = 'card-title';
-        cardTitle.textContent = product.name;
-        cardBody.appendChild(cardTitle);
-
-        // Create card text
-        const cardText = document.createElement('p');
-        cardText.className = 'card-text';
-        cardText.textContent = product.description;
-        cardBody.appendChild(cardText);
-
-        // Create price and button container
-        const priceButtonContainer = document.createElement('div');
-        priceButtonContainer.className = 'd-flex justify-content-between align-items-center';
-
-        // Create price span
-        const priceSpan = document.createElement('span');
-        priceSpan.className = 'price';
-        priceSpan.textContent = product.price;
-        priceButtonContainer.appendChild(priceSpan);
-
-        // Create button
-        const button = document.createElement('button');
-        button.className = 'btn btn-sm btn-outline-primary';
-        button.textContent = 'Add to Cart';
-        // button.type = "submit";
-        button.addEventListener("click", function(){addToCart(product.ID);});
-        priceButtonContainer.appendChild(button);
-
-        // Add price/button container to card body
-        cardBody.appendChild(priceButtonContainer);
-
-        // Add card body to card
-        card.appendChild(cardBody);
-
-        // Add card to main column
-        mainCol.appendChild(card);
-
-        // Add main column to row
-        row.appendChild(mainCol);
-
-        // Create right empty column
-        const rightCol = document.createElement('div');
-        rightCol.className = 'col-4';
-        row.appendChild(rightCol);
-
-        productlist.appendChild(row);
-
+      const answers = document.createElement('ul');
+      buildList(question).forEach(option => {
+        const answer = document.createElement('li');
+        answer.textContent = `${option.label}: ${option.value}`;
+        answers.appendChild(answer);
       });
-    } catch (error) {
-      console.error('Fehler beim Abrufen der Daten:', error);
-    }
+      cardBody.appendChild(answers);
+
+      if (question.infotext) {
+        const info = document.createElement('p');
+        info.className = 'card-text';
+        info.textContent = question.infotext;
+        cardBody.appendChild(info);
+      }
+
+      if (question.infolinkmaterial) {
+        const material = document.createElement('p');
+        material.className = 'card-text';
+        material.textContent = question.infolinkmaterial;
+        cardBody.appendChild(material);
+      }
+
+      card.appendChild(cardBody);
+      questionList.appendChild(card);
+    });
   }
 
-  var searchCount = 0;
-  async function fetchProductArray() {
+  async function fetchQuestionData() {
     try {
-      searchCount++;
-      const response = await fetch('../fetchScripts/fetchProductsAsJson.php', {
-        method: "POST",
-        body: JSON.stringify({
-          productSearch: document.getElementById("productSearch").value
-        }),
-        headers: {
-          "Content-type": "application/json; charset=UTF-8"
-        }
-      })
-      const products = await response.json();
-      console.log(products);
-      console.log(document.getElementById("productSearch").value);
-      createProductCards(products);
+      const response = await fetch('../fetchScripts/fetchQuestionsAsJson.php');
+      if (!response.ok) {
+        throw new Error(`Question request failed (${response.status})`);
+      }
 
+      const questions = await response.json();
+      createQuestionPage(questions);
     } catch (error) {
-      console.error('Fehler beim Abrufen der Daten:', error);
+      console.error('Unable to load question data:', error);
+      questionList.textContent = 'Fragen konnten nicht geladen werden.';
     }
   }
-  fetchProductArray();
-  document.getElementById("productSearch").addEventListener("keyup", fetchProductArray);
 
-
-    async function addToCart(productID){
-      try {
-        await fetch('../backend/addToCart.php', {
-          method: "POST",
-          body: JSON.stringify({
-          productID: productID
-          }),
-          headers: {
-            "Content-type": "application/json; charset=UTF-8"
-          }
-        })
-        } catch (error) {
-      console.error('Fehler beim Abrufen der Daten:', error);
-    }
-    fetchProductArray();
-  }
-
+  fetchQuestionData();
 </script>

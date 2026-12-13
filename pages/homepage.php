@@ -13,26 +13,17 @@
 
 <body>
     <!--Header-inclusion-->
-    <?php
+    <!-- <?php
     include("../pageElements/navigation.php")
-    ?>
+    ?> -->
 
     <main>
         <!-- Hero Section -->
         <section class="hero-section text-center">
             <div class="container">
-                <?php
-                if($_SESSION["admin"] == true){
-                    echo "console.log('adminprivilegien aktiv')";
-                }
-                if($_SESSION["loggedIn"] == true){
-                    echo "<h1>Hallo " . $_SESSION["username"] . "</h1>";
-                }else{
-                    echo "<h1 class='display-4'>Wilkommen bei Wien Energie</h1>";
-                }
-                ?>
-                <p class="lead">Strom für alles und jeden</p>
-                <a href="../pages/produkte.php" class="btn border border-black btn-lg">Unsere Produkte</a><!--link dynamisch einfügen lassen oder entfernen-->
+                <h1 class='display-4'>How much would life cost if you were not you?</h1>
+                <p class="lead">Find out!</p>
+                <a href="../pages/produkte.php" class="btn border  border-black btn-lg">Start</a><!--link dynamisch einfügen lassen oder entfernen-->
             </div>
         </section>
 
@@ -40,7 +31,7 @@
         ?>
 
         <!-- Features Section -->
-        <section class="container">
+        <!-- <section class="container">
             <div class="row text-center" id="verkaufsPunkte">
 
                 <script>
@@ -75,7 +66,7 @@
 
                 </script>
             </div>
-        </section>
+        </section> -->
     </main>
     <!-- Footer inclusion -->
     <?php

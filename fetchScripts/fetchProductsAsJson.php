@@ -6,11 +6,11 @@ $data = json_decode($json, true); // Convert to associative array
 $searchTerm = $data["productSearch"] ?? "";
 
 if (empty($searchTerm)) {
-    $sql = "SELECT * FROM products";
+    $sql = "SELECT * FROM quizdaten";
     $results = $db_obj->prepare($sql);
 } else {
     $searchPattern = "%" . $searchTerm . "%";
-    $sql_filtered = "SELECT * FROM products WHERE name like ?";
+    $sql_filtered = "SELECT * FROM quizdaten WHERE ID == ?";
     $results = $db_obj->prepare($sql_filtered);
     $results->bind_param("s", $searchPattern);
 }
