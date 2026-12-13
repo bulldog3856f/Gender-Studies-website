@@ -6,6 +6,7 @@
   if (startsNewQuiz || sessionStorage.getItem('quiz:active') !== 'true') {
     sessionStorage.setItem('quiz:active', 'true');
     sessionStorage.setItem('quiz:index', '0');
+    sessionStorage.setItem('quiz:score', '0');
     sessionStorage.removeItem('quiz:lastAnswerCorrect');
     sessionStorage.removeItem('quiz:lastCorrectAnswer');
     sessionStorage.removeItem('quiz:lastInfotext');
@@ -73,7 +74,9 @@
         }
         answered = true;
 
+        const score = Number(sessionStorage.getItem('quiz:score') || '0');
         window.answerWasCorrect = option.isCorrect;
+        sessionStorage.setItem('quiz:score', String(score + (option.isCorrect ? 1 : 0)));
         sessionStorage.setItem('quiz:lastAnswerCorrect', String(option.isCorrect));
         sessionStorage.setItem('quiz:lastCorrectAnswer', String(question.correct ?? ''));
         sessionStorage.setItem('quiz:lastInfotext', String(question.infotext ?? ''));
