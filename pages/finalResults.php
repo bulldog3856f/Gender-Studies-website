@@ -1,5 +1,23 @@
 <?php
     require_once("../pageElements/sessionStart.php");
+
+    require_once("../pageElements/db_access.php");
+    try {
+        $statement = $db_obj->prepare(
+            "INSERT INTO surveyData (`dateTime`, begun, completed) VALUES (NOW(), FALSE, TRUE)"
+        );
+        if (!$statement) {
+            throw new RuntimeException($db_obj->error);
+        }
+
+        if (!$statement->execute()) {
+            throw new RuntimeException($statement->error);
+        }
+    } catch (Throwable $error) {
+        error_log("Failed to record quiz completion: " . $error->getMessage());
+        http_response_code(500);
+        exit("Unable to record quiz completion.");
+    }
 ?>
 <!DOCTYPE html>
 <html>
@@ -21,9 +39,9 @@
         <!-- Hero Section -->
         <section class="hero-section text-center">
             <div class="container">
-                <h1 class='display-4'>Thank you for participatin!</h1>
+                <h1 class='display-4'>Thank you for participating!</h1>
                 <p class="lead">We hope that our quiz was able to raise your awareness of the impact it can have to be different from the norm.</p>
-                <a href="../pages/produkte.php?restart=1" class="btn border  border-black btn-lg">Start</a><!--link dynamisch einfügen lassen oder entfernen-->
+                <a href="../pages/produkte.php?restart=1" class="btn border  border-black btn-lg">Redo Quiz</a><!--link dynamisch einfügen lassen oder entfernen-->
             </div>
         </section>
 

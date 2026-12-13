@@ -1,4 +1,4 @@
-<title id="title"></title>
+<title id="title">The cost of being different</title>
 <script>
 let liste = []; let obj ={}; let data; let logListe = [];
 
