@@ -13,9 +13,6 @@
 
 <body>
     <!--Header-inclusion-->
-    <!-- <?php
-    include("../pageElements/navigation.php")
-    ?> -->
 
     <main>
         <!-- Hero Section -->
@@ -23,7 +20,7 @@
             <div class="container">
                 <h1 class='display-4'>How much would life cost if you were not you?</h1>
                 <p class="lead">Find out!</p>
-                <form action="../backend/startQuiz.php" method="post">
+                <form action="../../backend/startQuiz.php" method="post">
                     <button type="submit" class="btn border border-black btn-lg">Start</button>
                 </form>
             </div>

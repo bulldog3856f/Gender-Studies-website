@@ -1,7 +1,7 @@
 <?php
     require_once("../pageElements/sessionStart.php");
 
-    require_once("../backend/db_access.php");
+    require_once("../../backend/db_access.php");
     try {
         $statement = $db_obj->prepare(
             "INSERT INTO surveyData (`dateTime`, begun, completed) VALUES (NOW(), FALSE, TRUE)"
@@ -31,9 +31,6 @@
 
 <body>
     <!--Header-inclusion-->
-    <!-- <?php
-    include("../pageElements/navigation.php")
-    ?> -->
 
     <main>
         <!-- Hero Section -->

@@ -91,7 +91,7 @@
 
   async function fetchQuestionData() {
     try {
-      const response = await fetch('../backend/fetchQuestionsAsJson.php');
+      const response = await fetch('../../backend/fetchQuestionsAsJson.php');
       if (!response.ok) {
         throw new Error(`Question request failed (${response.status})`);
       }
