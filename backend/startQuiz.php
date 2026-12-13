@@ -1,10 +1,10 @@
 <?php
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    header("Location: ../pages/homepage.php");
+    header("Location: ../public_html/pages/homepage.php");
     exit;
 }
 
-require_once("../backend/db_access.php");
+require_once(__DIR__ . "/db_access.php");
 
 try {
     $statement = $db_obj->prepare(
@@ -18,7 +18,7 @@ try {
         throw new RuntimeException($statement->error);
     }
 
-    header("Location: ../pages/produkte.php?restart=1");
+    header("Location: ../public_html/pages/produkte.php?restart=1");
     exit;
 } catch (Throwable $error) {
     error_log("Failed to record quiz start: " . $error->getMessage());

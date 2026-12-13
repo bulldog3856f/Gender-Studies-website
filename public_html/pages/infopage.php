@@ -1,12 +1,12 @@
 <?php
-  require_once("../pageElements/sessionStart.php");
+  require_once(__DIR__ . "/../pageElements/sessionStart.php");
 ?>
 <!DOCTYPE html>
 <html>
 
 <head>
   <?php
-    include("../pageElements/metadata.php")
+    include(__DIR__ . "/../pageElements/metadata.php")
   ?>
 </head>
 
@@ -25,7 +25,7 @@
   </main>
 
   <?php
-    include("../pageElements/footer.html")
+    include(__DIR__ . "/../pageElements/footer.html")
   ?>
 
   <script>

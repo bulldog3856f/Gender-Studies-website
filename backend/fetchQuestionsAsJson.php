@@ -1,5 +1,5 @@
 <?php
-require_once("../backend/db_access.php");
+require_once(__DIR__ . "/db_access.php");
 
 header('Content-Type: application/json; charset=utf-8');
 

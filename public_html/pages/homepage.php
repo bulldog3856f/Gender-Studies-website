@@ -1,21 +1,18 @@
 <?php
-    require_once("../pageElements/sessionStart.php");
+    require_once(__DIR__ . "/../pageElements/sessionStart.php");
 ?>
 <!DOCTYPE html>
 <html>
 
 <head>
     <?php
-    include("../pageElements/metadata.php")
+    include(__DIR__ . "/../pageElements/metadata.php")
     ?>
 
 </head>
 
 <body>
     <!--Header-inclusion-->
-    <!-- <?php
-    include("../pageElements/navigation.php")
-    ?> -->
 
     <main>
         <!-- Hero Section -->
@@ -23,7 +20,7 @@
             <div class="container">
                 <h1 class='display-4'>How much would life cost if you were not you?</h1>
                 <p class="lead">Find out!</p>
-                <form action="../backend/startQuiz.php" method="post">
+                <form action="../../backend/startQuiz.php" method="post">
                     <button type="submit" class="btn border border-black btn-lg">Start</button>
                 </form>
             </div>
@@ -33,7 +30,7 @@
     </main>
     <!-- Footer inclusion -->
     <?php
-    include("../pageElements/footer.html")
+    include(__DIR__ . "/../pageElements/footer.html")
     ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"

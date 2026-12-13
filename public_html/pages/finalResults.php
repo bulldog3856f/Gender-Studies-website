@@ -1,7 +1,7 @@
 <?php
-    require_once("../pageElements/sessionStart.php");
+    require_once(__DIR__ . "/../pageElements/sessionStart.php");
 
-    require_once("../backend/db_access.php");
+    require_once(__DIR__ . "/../../backend/db_access.php");
     try {
         $statement = $db_obj->prepare(
             "INSERT INTO surveyData (`dateTime`, begun, completed) VALUES (NOW(), FALSE, TRUE)"
@@ -24,16 +24,13 @@
 
 <head>
     <?php
-    include("../pageElements/metadata.php")
+    include(__DIR__ . "/../pageElements/metadata.php")
     ?>
 
 </head>
 
 <body>
     <!--Header-inclusion-->
-    <!-- <?php
-    include("../pageElements/navigation.php")
-    ?> -->
 
     <main>
         <!-- Hero Section -->
@@ -41,14 +38,14 @@
             <div class="container">
                 <h1 class='display-4'>Thank you for participating!</h1>
                 <p class="lead">We hope that our quiz was able to raise your awareness of the impact it can have to be different from the norm.</p>
-                <a href="../pages/produkte.php?restart=1" class="btn border  border-black btn-lg">Redo Quiz</a><!--link dynamisch einfügen lassen oder entfernen-->
+                <a href="produkte.php?restart=1" class="btn border  border-black btn-lg">Redo Quiz</a><!--link dynamisch einfügen lassen oder entfernen-->
             </div>
         </section>
 
     </main>
     <!-- Footer inclusion -->
     <?php
-    include("../pageElements/footer.html")
+    include(__DIR__ . "/../pageElements/footer.html")
     ?>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.5/dist/js/bootstrap.bundle.min.js"
