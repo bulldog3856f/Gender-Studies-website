@@ -87,8 +87,8 @@ footer {
 
 @font-face {
     font-family: "HeadingFont";
-    src: url("public_html/fonts/Merienda-VariableFont_wght.ttf");
-    font-weight: 700;
+    src: url("../fonts/Merienda-VariableFont_wght.ttf");
+    font-weight: 300 900;
 }
 .home h1 {
     font-family: "HeadingFont", Georgia, serif;
